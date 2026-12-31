@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Create a wish</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pacifico&family=Quicksand:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="config.js"></script>
+<script>
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),app=document.getElementById('app');
+app.innerHTML=`<h1>Create a wish</h1>
+<label>Cover picture<input type="file" id="cover" accept="image/*"></label>
+<label>Best moments (up to 10). Drag to arrange, double tap to tilt.<input type="file" id="photos" accept="image/*" multiple></label><div class="board" id="board"></div>
+<label>Song file (MP3, plays by itself)<input type="file" id="song" accept="audio/*"></label>
+<label>Or a YouTube / Spotify link<input id="link"></label>
+<label>Song picture<input type="file" id="art" accept="image/*"></label>
+<label>Your message<textarea id="letter"></textarea></label>
+<label>Memory recap photos and videos (under 50 MB each)<input type="file" id="reel" accept="image/*,video/*" multiple></label>
+<h2>Your wishes</h2><div id="wishes" style="width:100%"></div><button id="add">+ Add wish</button>
+<label>Last message (100 words)<textarea id="last"></textarea></label>
+<button id="go">Create link</button><p id="status"></p>`;
+const $=i=>document.getElementById(i);
+function addWish(){const n=$('wishes').children.length;if(n>=10)return;const t=document.createElement('textarea');t.placeholder='Wish '+(n+1);t.style.minHeight='60px';$('wishes').append(t)}
+addWish();$('add').onclick=addWish;
+let pics=[];
+$('photos').onchange=e=>{for(const file of e.target.files){if(pics.length>=10){alert('10 photos is the limit');break}
+ const i=pics.length,p={file,x:i%2*50,y:(i*9)%62,r:i%2?7:-7};pics.push(p);
+ const d=document.createElement('div');d.className='pol';const im=new Image();im.src=URL.createObjectURL(file);d.append(im);
+ const put=()=>{d.style.left=p.x+'%';d.style.top=p.y+'%';d.style.rotate=p.r+'deg'};put();
+ d.ondblclick=()=>{p.r=p.r>=15?-15:p.r+5;put()};
+ d.onpointerdown=ev=>{d.setPointerCapture(ev.pointerId);const b=$('board').getBoundingClientRect(),sx=ev.clientX,sy=ev.clientY,ox=p.x,oy=p.y;
+  d.onpointermove=m=>{p.x=Math.max(0,Math.min(53,ox+(m.clientX-sx)/b.width*100));p.y=Math.max(0,Math.min(65,oy+(m.clientY-sy)/b.height*100));put()};
+  d.onpointerup=()=>d.onpointermove=null};
+ $('board').append(d)}e.target.value=''};
+const id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));
+let count=0;
+async function shrink(f){if(!f.type.startsWith('image/'))return f;const b=await createImageBitmap(f),s=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function up(f){if(!f)return null;const body=await shrink(f),ext=body.type==='image/jpeg'?'jpg':f.name.split('.').pop(),path=`${id}/${count++}.${ext}`;
+ $('status').textContent='Uploading file '+count+'…';
+ const {error}=await db.storage.from('memories').upload(path,body,{contentType:body.type});if(error)throw error;
+ return {url:db.storage.from('memories').getPublicUrl(path).data.publicUrl,video:body.type.startsWith('video')}}
+$('go').onclick=async()=>{
+ if($('last').value.trim().split(/\s+/).length>100)return alert('Keep the last message within 100 words');
+ $('go').disabled=true;
+ try{
+  const data={cover:await up($('cover').files[0]),song:await up($('song').files[0]),art:await up($('art').files[0]),link:$('link').value.trim(),letter:$('letter').value,last:$('last').value,
+   wishes:[...$('wishes').children].map(t=>t.value.trim()).filter(Boolean),photos:[],reel:[]};
+  for(const p of pics)data.photos.push({...(await up(p.file)),x:p.x,y:p.y,r:p.r});
+  for(const f of $('reel').files)data.reel.push(await up(f));
+  const passcode=Math.random().toString(36).slice(2,8);
+  const {error}=await db.from('recaps').insert({id,passcode,data});if(error)throw error;
+  const url=new URL('index.html?id='+id,location.href).href;
+  $('status').textContent=`Ready!\nLink: ${url}\nPasscode: ${passcode}\nSave both now.`;
+ }catch(err){$('status').textContent='Could not create it: '+err.message;$('go').disabled=false}
+};
+</script>
+</body>
+</html>

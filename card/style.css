@@ -1,0 +1,25 @@
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(#fff 3px,transparent 4px) 0 0/44px 44px,#ffe3ee;color:#6b0f38;font:600 16px Quicksand,sans-serif;text-align:center}
+main{max-width:390px;margin:auto;padding:32px 20px 60px;display:flex;flex-direction:column;align-items:center;gap:18px;min-height:100vh;justify-content:center;overflow:hidden}
+h1,h2{font-family:'Great Vibes',cursive;font-weight:400;color:#a3124f;margin:0;line-height:1.2}h1{font-size:46px}h2{font-size:30px}p{margin:0;line-height:1.6;white-space:pre-wrap}
+main>*{animation:pop .6s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+button{font:400 18px Pacifico,cursive;cursor:pointer;background:#b0165a;color:#fff;border:0;border-radius:30px;padding:12px 28px;box-shadow:0 5px 0 #f48fb1}
+button.plain{background:none;box-shadow:none;color:#8a1045;padding:0}
+input,textarea{width:100%;padding:12px;border:3px solid #f48fb1;border-radius:16px;font:inherit;color:inherit;background:#fff}textarea{min-height:110px}
+label{width:100%;text-align:left}
+.row{display:flex;gap:10px;justify-content:center}
+.board{position:relative;width:100%;height:520px;flex:none}
+.pol{position:absolute;width:47%;background:#fff;padding:8px 8px 30px;box-shadow:0 8px 18px #6b0f3855;touch-action:none}
+.pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block;pointer-events:none}
+.drop{animation:drop .7s ease-in backwards}@keyframes drop{from{translate:0 -100vh}}
+.round{width:240px;height:240px;object-fit:cover;border-radius:24px;border:6px solid #fff}
+.media{width:100%;max-height:60vh;object-fit:contain;border-radius:18px}
+.shade{position:fixed;inset:0;background:#6b0f3899;display:flex;align-items:center;justify-content:center;padding:30px}
+.scroll{background:#fff8e7;border-block:14px solid #e7b07a;border-radius:14px;padding:50px 30px;width:300px;animation:pop .5s}
+.game{position:relative;width:100%;height:470px;flex:none;overflow:hidden;border:6px solid #fff;border-radius:30px;background:radial-gradient(ellipse at 50% 110%,#fff 30%,transparent 31%),linear-gradient(#d9c2f0,#ffd6e7);touch-action:none}
+.game svg{position:absolute}
+.dance{animation:dance .8s ease-in-out infinite alternate}@keyframes dance{from{rotate:-10deg}to{rotate:10deg;translate:0 -12px}}
+.walk{animation:walk 3.5s linear 1.5s backwards}@keyframes walk{from{translate:-390px}}
+.boom{position:fixed;font-size:70px;pointer-events:none;animation:boom 1.6s ease-out infinite;opacity:0;z-index:-1}@keyframes boom{20%{opacity:1}to{scale:1.8;opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.boom{display:none}}
